@@ -14,9 +14,11 @@ export default function Modal({ titulo, onCerrar, children }) {
 
   // Portal al <body>: así el modal escapa de cualquier panel con
   // backdrop-filter/transform y su position:fixed cubre toda la pantalla.
+  // El fondo NO cierra al hacer clic: solo se sale con ✕ o Cancelar, para no
+  // perder lo que se está escribiendo por un clic accidental.
   return createPortal(
-    <div className="a-modal-bg" onClick={onCerrar}>
-      <div className="a-modal" onClick={(e) => e.stopPropagation()}>
+    <div className="a-modal-bg">
+      <div className="a-modal">
         <div className="a-modal-top">
           <h3>{titulo}</h3>
           <button className="a-btn small" onClick={onCerrar} aria-label="Cerrar">✕</button>

@@ -250,6 +250,28 @@ section{margin-bottom:34px}
 .note svg{width:18px;height:18px;color:var(--cyan);flex:0 0 auto;margin-top:2px}
 .note strong{color:var(--ink)}
 
+/* botón de idioma */
+.lang-toggle{display:inline-flex;gap:5px}
+.lang-toggle button{background:none;border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:0.15em;color:var(--ink-faint)}
+.lang-toggle button[aria-pressed="true"]{color:var(--ink);border-color:var(--cyan);box-shadow:0 0 10px rgba(34,211,238,0.3)}
+
+/* En celular no caben el nombre de la ventana y el botón: se quita el rótulo animado. */
+@media(max-width:560px){
+  .titlebar .tb-id{display:none}
+  .titlebar{gap:8px;letter-spacing:0.08em}
+  .lang-toggle{margin-left:auto}
+}
+
+/* dónde he trabajado + logros */
+.work-body,.logros-body{padding:22px 26px}
+.work-item + .work-item{margin-top:22px;padding-top:20px;border-top:1px solid var(--line-soft)}
+.work-top{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.work-top h3{margin:0;font-family:var(--disp);font-weight:600;font-size:1.12rem;color:var(--ink)}
+.work-period{font-family:var(--mono);font-size:11.5px;color:var(--cyan)}
+.work-place{font-family:var(--mono);font-size:11.5px;color:var(--violet-2);margin:4px 0 12px}
+.q-list li strong{color:var(--ink);font-weight:600}
+
 /* education + languages two-col */
 .two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:start}
 .edu-body,.lang-body{padding:22px 24px}

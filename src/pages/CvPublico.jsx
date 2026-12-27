@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cargarCv } from '../lib/cv.js'
+import motorDeTextos from '../lib/i18n.js'
+import { traducirCv } from '../lib/idioma.js'
+import { periodo, partirLogro, nivelPct, enlaceCorto, enlaceCompleto } from '../lib/util.js'
 import '../monarca.css'
 
 function partirNombre(nombre = '') {
   const w = nombre.trim().split(/\s+/)
   return [w.slice(0, 2).join(' '), w.slice(2).join(' ')]
 }
-
-const PCT = { nativo: 100, 'básico-intermedio': 55, intermedio: 65, avanzado: 85, básico: 40 }
-const nivelPct = (n) => PCT[(n || '').toLowerCase()] ?? 60
 
 function leadBold(texto = '') {
   const i = texto.indexOf('. ')
@@ -28,6 +29,12 @@ export default function CvPublico() {
   const [cv, setCv] = useState(null)
   const [error, setError] = useState(null)
   const [pdfLoading, setPdfLoading] = useState(false)
+  const { t, i18n } = useTranslation()
+  const idioma = i18n.language
+  // `cv` son los datos tal como vienen de la base; `vista`, los del idioma elegido.
+  const vista = useMemo(() => traducirCv(cv, idioma), [cv, idioma])
+
+  useEffect(() => { document.documentElement.lang = idioma }, [idioma])
 
   useEffect(() => {
     document.body.classList.add('cv-monarca')
@@ -58,11 +65,14 @@ export default function CvPublico() {
 
     const tbid = document.getElementById('tbid')
     if (tbid && !reduce) {
-      const tags = ['root@monarca', 'ARQUITECTO DEL SISTEMA', 'SISTEMA : DESPIERTO', 'NIVEL : ∞']
       let i = 0
       const iv = setInterval(() => {
         tbid.style.opacity = '0'
-        setTimeout(() => { i = (i + 1) % tags.length; tbid.textContent = tags[i]; tbid.style.opacity = '1' }, 350)
+        setTimeout(() => {
+          // Se pide en cada vuelta para que respete el idioma elegido.
+          const tags = motorDeTextos.t('etiquetas.ticker', { returnObjects: true })
+          i = (i + 1) % tags.length; tbid.textContent = tags[i]; tbid.style.opacity = '1'
+        }, 350)
       }, 3500)
       limpiezas.push(() => clearInterval(iv))
     }
@@ -140,11 +150,11 @@ export default function CvPublico() {
         import('@react-pdf/renderer'),
         import('../pdf/CvPdf.jsx'),
       ])
-      const blob = await pdf(<CvPdf cv={cv} />).toBlob()
+      const blob = await pdf(<CvPdf cv={vista} idioma={idioma} />).toBlob()
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = 'CV-Juan-Sebastian-Martin-Moncada.pdf'
+      a.download = `CV-Juan-Sebastian-Martin-Moncada${idioma === 'en' ? '-EN' : ''}.pdf`
       document.body.appendChild(a)
       a.click()
       a.remove()
@@ -161,7 +171,7 @@ export default function CvPublico() {
         return
       }
       sessionStorage.removeItem('pdf-reload')
-      alert('No se pudo generar el PDF: ' + msg)
+      alert(t('pdf.error') + msg)
     } finally {
       setPdfLoading(false)
     }
@@ -175,9 +185,14 @@ export default function CvPublico() {
     }
   }, [cv])
 
-  const p = cv?.perfil
+  const p = vista?.perfil
   const [nA, nB] = partirNombre(p?.nombre)
   const [lead, resto] = leadBold(p?.perfil_texto)
+  const trabajos = vista?.experiencia ?? []
+  const logros = p?.logros ?? []
+  // Las secciones se numeran solas: si una no tiene datos, no deja un hueco.
+  let numero = 0
+  const idx = () => <span className="idx">// {String(++numero).padStart(2, '0')}</span>
 
   return (
     <>
@@ -201,7 +216,7 @@ export default function CvPublico() {
       <main className="wrap">
         {error && <p style={{ color: '#ff8a8a' }}>Error: {error}</p>}
         {!error && !cv && null}
-        {cv && (
+        {vista && (
           <>
             {/* HERO */}
             <section className="panel hero boot-open">
@@ -210,14 +225,21 @@ export default function CvPublico() {
               <div className="sweep" id="sweep"></div>
               <div className="titlebar">
                 <span className="dot"></span><span className="dot c2"></span><span className="dot c3"></span>
-                <span>sistema // ficha_de_jugador</span>
+                <span>{t('etiquetas.ventana')}</span>
                 <span className="tb-id" id="tbid">root@monarca</span>
+                <span className="lang-toggle" role="group" aria-label="Idioma / Language">
+                  {['es', 'en'].map((l) => (
+                    <button type="button" key={l} aria-pressed={idioma === l} onClick={() => i18n.changeLanguage(l)}>
+                      {l.toUpperCase()}
+                    </button>
+                  ))}
+                </span>
               </div>
               <div className="hero-inner">
                 <div className="hero-main">
                   <div className="crown" aria-hidden="true">
                     <svg viewBox="0 0 28 22" fill="none"><path d="M2 19h24M3 19 5 6l6 6 3-10 3 10 6-6 2 13" stroke="url(#cg)" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round"/><defs><linearGradient id="cg" x1="0" y1="0" x2="28" y2="0"><stop stopColor="#a855f7"/><stop offset="1" stopColor="#22d3ee"/></linearGradient></defs></svg>
-                    jugador desbloqueado
+                    {t('etiquetas.jugador')}
                   </div>
                   <h1 className="player-name">
                     <span className="a">{nA}</span><br /><span className="b">{nB}</span>
@@ -225,44 +247,74 @@ export default function CvPublico() {
                   <p className="role">{p.titulo}</p>
                   <p className="tagline">{p.tagline}</p>
                   <div className="cta-row">
-                    <a className="btn primary" href={`mailto:${p.email}`}>&#9993; Contactar</a>
-                    <a className="btn ghost" href={`https://${p.github?.replace(/^https?:\/\//, '')}`} target="_blank" rel="noopener">&#9740; GitHub</a>
-                    <button className="btn ghost" onClick={descargarPdf} disabled={pdfLoading}>&#11015; {pdfLoading ? 'Generando…' : 'Descargar PDF'}</button>
+                    <a className="btn primary" href={`mailto:${p.email}`}>&#9993; {t('hero.contactar')}</a>
+                    <a className="btn ghost" href={enlaceCompleto(p.github)} target="_blank" rel="noopener">&#9740; GitHub</a>
+                    <button className="btn ghost" onClick={descargarPdf} disabled={pdfLoading}>&#11015; {pdfLoading ? t('hero.generando') : t('hero.descargar')}</button>
                   </div>
                 </div>
                 <aside className="hero-side">
-                  {p.disponible && <span className="avail"><span className="pulse" aria-hidden="true"></span>Disponible para trabajar</span>}
-                  <div className="stat"><span className="k">Clase</span><span className="v">Full-Stack<small>web + móvil</small></span></div>
-                  <div className="stat"><span className="k">Stack base</span><span className="v">JS / TS<small>React · Node</small></span></div>
-                  <div className="stat"><span className="k">Proyectos</span><span className="v">{cv.proyectos.length} realizados<small>+140 tests</small></span></div>
-                  <div className="stat"><span className="k">Rango</span><span className="v">Aprendiz SENA<small>ID+I / SENNOVA</small></span></div>
+                  {p.disponible && <span className="avail"><span className="pulse" aria-hidden="true"></span>{t('hero.disponible')}</span>}
+                  <div className="stat"><span className="k">{t('hero.clase')}</span><span className="v">Full-Stack<small>{t('hero.claseDetalle')}</small></span></div>
+                  <div className="stat"><span className="k">{t('hero.stackBase')}</span><span className="v">JS / TS<small>React · Node</small></span></div>
+                  <div className="stat"><span className="k">{t('hero.proyectos')}</span><span className="v">{t('hero.realizados', { total: vista.proyectos.length })}</span></div>
                 </aside>
               </div>
             </section>
 
             {/* CONTACTO */}
             <section className="panel contact reveal">
-              <ItemContacto icono={Icono.ubi} k="Ubicación" v={p.ubicacion} />
-              <ItemContacto icono={Icono.tel} k="Teléfono" v={p.telefono} />
-              <ItemContacto icono={Icono.mail} k="Email" href={`mailto:${p.email}`} v={p.email} />
-              <ItemContacto icono={Icono.git} k="GitHub" href={`https://${p.github?.replace(/^https?:\/\//, '')}`} v={p.github} />
-              <ItemContacto icono={Icono.web} k="Portafolio" href={p.portafolio} v={p.portafolio?.replace(/^https?:\/\//, '')} />
+              <ItemContacto icono={Icono.ubi} k={t('contacto.ubicacion')} v={p.ubicacion} />
+              <ItemContacto icono={Icono.tel} k={t('contacto.telefono')} v={p.telefono} />
+              <ItemContacto icono={Icono.mail} k={t('contacto.email')} href={`mailto:${p.email}`} v={p.email} />
+              <ItemContacto icono={Icono.git} k="GitHub" href={enlaceCompleto(p.github)} v={enlaceCorto(p.github)} />
+              <ItemContacto icono={Icono.web} k={t('contacto.portafolio')} href={enlaceCompleto(p.portafolio)} v={enlaceCorto(p.portafolio)} />
             </section>
 
             {/* PERFIL */}
             <section className="reveal">
-              <div className="sec-head"><span className="label">status</span><h2>Perfil profesional</h2><span className="idx">// 01</span></div>
+              <div className="sec-head"><span className="label">{t('etiquetas.status')}</span><h2>{t('titulos.perfil')}</h2>{idx()}</div>
               <div className="panel profile-body">
                 <span className="bracket tl"></span><span className="bracket br"></span>
                 <p><strong>{lead}</strong> {resto}</p>
               </div>
             </section>
 
+            {/* DÓNDE HE TRABAJADO */}
+            {trabajos.length > 0 && (
+              <section className="reveal">
+                <div className="sec-head"><span className="label">{t('etiquetas.trabajo')}</span><h2>{t('titulos.trabajo')}</h2>{idx()}</div>
+                <div className="panel work-body">
+                  <span className="bracket tl"></span><span className="bracket br"></span>
+                  {trabajos.map((w) => (
+                    <article className="work-item" key={w.id}>
+                      <div className="work-top">
+                        <h3>{w.cargo}</h3>
+                        <span className="work-period">{periodo(w, idioma)}</span>
+                      </div>
+                      <div className="work-place">{[w.empresa, w.ciudad].filter(Boolean).join(' · ')}</div>
+                      <ul className="q-list">{(w.logros || []).map((l, i) => <Logro key={i} texto={l} />)}</ul>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* LOGROS */}
+            {logros.length > 0 && (
+              <section className="reveal">
+                <div className="sec-head"><span className="label">{t('etiquetas.logros')}</span><h2>{t('titulos.logros')}</h2>{idx()}</div>
+                <div className="panel logros-body">
+                  <span className="bracket tl"></span><span className="bracket br"></span>
+                  <ul className="q-list">{logros.map((l, i) => <Logro key={i} texto={l} />)}</ul>
+                </div>
+              </section>
+            )}
+
             {/* HABILIDADES */}
             <section className="reveal">
-              <div className="sec-head"><span className="label">habilidades</span><h2>Stack técnico</h2><span className="idx">// 02</span></div>
+              <div className="sec-head"><span className="label">{t('etiquetas.stack')}</span><h2>{t('titulos.stack')}</h2>{idx()}</div>
               <div className="skills-grid">
-                {cv.habilidades.map((h) => (
+                {vista.habilidades.map((h) => (
                   <div className="panel skill-card" key={h.id}>
                     <span className="label">{h.categoria}</span>
                     <div className="chips">{(h.items || []).map((it, i) => <span className="chip" key={i}>{it}</span>)}</div>
@@ -273,12 +325,12 @@ export default function CvPublico() {
 
             {/* PROYECTOS */}
             <section className="reveal">
-              <div className="sec-head"><span className="label">proyectos = quests</span><h2>Proyectos y logros</h2><span className="idx">// 03</span></div>
+              <div className="sec-head"><span className="label">{t('etiquetas.proyectos')}</span><h2>{t('titulos.proyectos')}</h2>{idx()}</div>
               <div className="quests">
-                {cv.proyectos.map((pr, idx) => (
+                {vista.proyectos.map((pr, n) => (
                   <article className="panel quest tilt" key={pr.id}>
                     <div className="q-top">
-                      <span>quest_0{idx + 1}</span>
+                      <span>quest_0{n + 1}</span>
                       {pr.rango && <span className="q-rank">RANK&nbsp;{pr.rango}</span>}
                     </div>
                     <div className="q-body">
@@ -287,26 +339,22 @@ export default function CvPublico() {
                       <div className="q-stack">{(pr.stack || []).map((s, i) => <span key={i}>{s}</span>)}</div>
                       <ul className="q-list">{(pr.bullets || []).map((b, i) => <li key={i}>{b}</li>)}</ul>
                       {pr.enlace
-                        ? <a className="q-link" href={`https://${pr.enlace.replace(/^https?:\/\//, '')}`} target="_blank" rel="noopener">&#9740; {pr.enlace}</a>
-                        : <span className="q-link muted">Proyecto formativo / personal</span>}
+                        ? <a className="q-link" href={enlaceCompleto(pr.enlace)} target="_blank" rel="noopener">&#9740; {enlaceCorto(pr.enlace)}</a>
+                        : <span className="q-link muted">{t('proyecto.sinEnlace')}</span>}
                     </div>
                   </article>
                 ))}
-              </div>
-              <div className="note">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-                <span><strong>Nota:</strong> estos son proyectos formativos del SENA y personales/de estudio, no empleos remunerados.</span>
               </div>
             </section>
 
             {/* EDUCACIÓN + IDIOMAS */}
             <section className="reveal">
-              <div className="sec-head"><span className="label">registro</span><h2>Educación e idiomas</h2><span className="idx">// 04</span></div>
+              <div className="sec-head"><span className="label">{t('etiquetas.registro')}</span><h2>{t('titulos.educacionIdiomas')}</h2>{idx()}</div>
               <div className="two-col">
                 <div className="panel edu-body">
-                  <span className="label">educación</span>
+                  <span className="label">{t('etiquetas.educacion')}</span>
                   <div style={{ height: 14 }}></div>
-                  {cv.educacion.map((e) => (
+                  {vista.educacion.map((e) => (
                     <div className="edu-item" key={e.id}>
                       <h3>{e.titulo}</h3>
                       <p>{[e.institucion, e.detalle].filter(Boolean).join(' · ')}</p>
@@ -314,9 +362,9 @@ export default function CvPublico() {
                   ))}
                 </div>
                 <div className="panel lang-body">
-                  <span className="label">idiomas</span>
+                  <span className="label">{t('etiquetas.idiomas')}</span>
                   <div style={{ height: 14 }}></div>
-                  {cv.idiomas.map((i) => (
+                  {vista.idiomas.map((i) => (
                     <div className="lang-row" key={i.id}>
                       <div className="lang-top"><span className="n">{i.idioma}</span><span className="lvl">{i.nivel}</span></div>
                       <div className="bar"><i data-w={nivelPct(i.nivel)} style={{ width: nivelPct(i.nivel) + '%' }}></i></div>
@@ -328,11 +376,11 @@ export default function CvPublico() {
 
             {/* CURSOS */}
             <section className="reveal">
-              <div className="sec-head"><span className="label">formación complementaria</span><h2>Cursos y certificaciones</h2><span className="idx">// 05</span></div>
+              <div className="sec-head"><span className="label">{t('etiquetas.cursos')}</span><h2>{t('titulos.cursos')}</h2>{idx()}</div>
               <div className="panel cursos-body">
                 <span className="bracket tl"></span><span className="bracket br"></span>
                 <ul className="cursos-list">
-                  {cv.cursos.map((c) => (
+                  {vista.cursos.map((c) => (
                     <li key={c.id}>
                       <span className="cur-n">{c.nombre}</span>
                       <span className="cur-e">{[c.entidad, c.detalle].filter(Boolean).join(' · ')}</span>
@@ -350,6 +398,12 @@ export default function CvPublico() {
       </main>
     </>
   )
+}
+
+// Una línea de logro; si viene como «Nombre: explicación», el nombre va resaltado.
+function Logro({ texto }) {
+  const [nombre, resto] = partirLogro(texto)
+  return <li>{nombre && <strong>{nombre}: </strong>}{resto}</li>
 }
 
 function ItemContacto({ icono, k, v, href }) {

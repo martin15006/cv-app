@@ -36,3 +36,18 @@ describe('Formulario — campo con upper (rango)', () => {
     expect(onGuardar).toHaveBeenCalledWith({ titulo: 'hola Mundo' })
   })
 })
+
+describe('Formulario — campo de mes y año', () => {
+  const campos = [
+    { n: 'desde', label: 'Desde', tipo: 'mes' },
+    { n: 'hasta', label: 'Hasta', tipo: 'mes' },
+  ]
+
+  it('HU-01.1 · guarda el día 1 del mes y deja «hasta» vacío como null', () => {
+    const onGuardar = vi.fn()
+    render(<Formulario campos={campos} inicial={{ desde: '2026-10-01' }} onGuardar={onGuardar} />)
+    expect(screen.getByLabelText('Desde').value).toBe('2026-10')
+    fireEvent.click(screen.getByText('Guardar'))
+    expect(onGuardar).toHaveBeenCalledWith({ desde: '2026-10-01', hasta: null })
+  })
+})

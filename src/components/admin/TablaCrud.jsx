@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useState } from 'react'
 import { listar, crear, actualizar, borrar } from '../../lib/crud.js'
-import { ordenarPorRango } from '../../lib/util.js'
+import { ordenarPorRango, ordenarTrabajos, PROYECTOS_EN_PDF } from '../../lib/util.js'
 import Formulario from './Formulario.jsx'
 import Modal from './Modal.jsx'
+
+// Cómo se ordena cada lista en el panel: igual que se ve en el CV.
+const ORDEN = { proyectos: ordenarPorRango, experiencia: ordenarTrabajos }
 
 export default function TablaCrud({ seccion }) {
   const [filas, setFilas] = useState([])
   const [editando, setEditando] = useState(null) // null | 'nuevo' | id
   const [error, setError] = useState(null)
+  const [errorAlGuardar, setErrorAlGuardar] = useState(null)
 
   const recargar = useCallback(async () => {
     try {
       setError(null)
       const data = await listar(seccion.tabla)
-      setFilas(seccion.tabla === 'proyectos' ? ordenarPorRango(data) : data)
+      setFilas(ORDEN[seccion.tabla]?.(data) ?? data)
     } catch (e) {
       setError(e.message)
     }
@@ -21,14 +25,18 @@ export default function TablaCrud({ seccion }) {
 
   useEffect(() => { recargar() }, [recargar])
 
+  const abrir = (cual) => { setErrorAlGuardar(null); setEditando(cual) }
+
   async function guardar(fila) {
     try {
+      setErrorAlGuardar(null)
       if (editando === 'nuevo') await crear(seccion.tabla, fila)
       else await actualizar(seccion.tabla, editando, fila)
       setEditando(null)
       await recargar()
     } catch (e) {
-      setError(e.message)
+      // Se muestra dentro de la ventana de edición: detrás de ella no se vería.
+      setErrorAlGuardar(`No se guardó: ${e.message}`)
     }
   }
 
@@ -44,6 +52,7 @@ export default function TablaCrud({ seccion }) {
 
   const resumen = (f) =>
     seccion.campos
+      .filter((c) => !c.n.endsWith('_en'))
       .map((c) => (Array.isArray(f[c.n]) ? f[c.n].join(', ') : f[c.n]))
       .filter(Boolean)
       .slice(0, 2)
@@ -52,18 +61,22 @@ export default function TablaCrud({ seccion }) {
   const filaEdit = editando && editando !== 'nuevo' ? filas.find((f) => f.id === editando) : null
 
   return (
-    <section className="a-panel">
-      <div className="a-row" style={{ padding: '0 0 12px', borderBottom: '1px solid var(--line-soft)' }}>
-        <h3 style={{ margin: 0, flex: 1 }}>{seccion.titulo}</h3>
-        <button className="a-btn small primary" onClick={() => setEditando('nuevo')}>+ Añadir</button>
+    <section className="a-panel" data-seccion={seccion.tabla}>
+      <div className="a-row a-head">
+        <h3 style={{ margin: 0 }}>{seccion.titulo}</h3>
+        <button className="a-btn small primary" data-accion="anadir" onClick={() => abrir('nuevo')}>+ Añadir</button>
       </div>
       {error && <p className="a-msg a-err">{error}</p>}
+      {!error && filas.length === 0 && <p className="a-empty">Todavía no hay nada aquí.</p>}
 
-      {filas.map((f) => (
-        <div className="a-row" key={f.id}>
-          <span>{resumen(f)}</span>
-          <button className="a-btn small" onClick={() => setEditando(f.id)}>Editar</button>
-          <button className="a-btn small danger" onClick={() => eliminar(f.id)}>Borrar</button>
+      {filas.map((f, n) => (
+        <div className="a-row" key={f.id} data-id={f.id}>
+          <span>
+            {resumen(f)}
+            {seccion.tabla === 'proyectos' && n < PROYECTOS_EN_PDF && <span className="a-tag">en el PDF</span>}
+          </span>
+          <button className="a-btn small" data-accion="editar" onClick={() => abrir(f.id)}>Editar</button>
+          <button className="a-btn small danger" data-accion="borrar" onClick={() => eliminar(f.id)}>Borrar</button>
         </div>
       ))}
 
@@ -75,6 +88,7 @@ export default function TablaCrud({ seccion }) {
           <Formulario
             campos={seccion.campos}
             inicial={filaEdit || {}}
+            error={errorAlGuardar}
             onGuardar={guardar}
             onCancelar={() => setEditando(null)}
           />

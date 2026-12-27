@@ -10,12 +10,12 @@ body.tema-admin {
   color: var(--ink);
   font-family: var(--body);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
-.tema-admin a { color: var(--cyan); text-decoration: none; }
-.tema-admin a:hover { text-decoration: underline; }
+.tema-admin a { color: var(--cyan); text-decoration: none; touch-action: manipulation; }
 
-.admin-wrap { max-width: 880px; margin: 0 auto; padding: 28px 22px 80px; }
-.admin-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.admin-wrap { box-sizing: border-box; max-width: 880px; margin: 0 auto; padding: 28px 22px 80px; }
+.admin-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .admin-top h1 { font-family: var(--disp); font-weight: 700; font-size: 1.7rem; margin: 0; }
 .admin-sub { color: var(--ink-faint); font-family: var(--mono); font-size: 12px; margin: 4px 0 26px; }
 
@@ -35,12 +35,14 @@ body.tema-admin {
 }
 
 label.a-field {
-  display: grid; gap: 4px; margin-bottom: 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; margin-bottom: 12px;
   font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em;
   text-transform: uppercase; color: var(--ink-faint);
 }
+/* 16px: con menos, el iPhone hace zoom al tocar el campo y no vuelve. */
 .a-input, .a-area {
-  font-family: var(--body); font-size: 14px; color: var(--ink);
+  box-sizing: border-box; width: 100%;
+  font-family: var(--body); font-size: 16px; color: var(--ink);
   background: rgba(18,18,26,0.7); border: 1px solid var(--line-soft);
   border-radius: 8px; padding: 9px 11px; outline: none;
   transition: border-color .2s, box-shadow .2s;
@@ -48,35 +50,55 @@ label.a-field {
 .a-input::placeholder, .a-area::placeholder { color: var(--ink-faint); }
 .a-input:focus, .a-area:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34,211,238,.12); }
 .a-area { resize: vertical; line-height: 1.5; }
+input[type="month"].a-input { color-scheme: dark; min-height: 41px; }
+
+/* Español e inglés lado a lado; en pantallas angostas, uno debajo del otro. */
+.a-par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 14px; }
 
 .a-btn {
   font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
   padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line);
   background: rgba(139,92,246,0.08); color: var(--ink); cursor: pointer;
+  flex: 0 0 auto; touch-action: manipulation; user-select: none; -webkit-user-select: none;
   transition: transform .15s, border-color .2s, box-shadow .2s;
 }
-.a-btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+/* El «hover» solo con ratón: en el celular se quedaría pegado después de tocar. */
+@media (hover: hover) and (pointer: fine) {
+  .tema-admin a:hover { text-decoration: underline; }
+  .a-btn:hover { border-color: var(--cyan); transform: translateY(-1px); }
+  .a-btn:disabled:hover { transform: none; }
+}
+.a-btn:active { transform: scale(0.97); }
 .a-btn.primary { background: var(--grad); color: #0a0a12; font-weight: 700; border: none; }
 .a-btn.danger { border-color: rgba(255,99,99,.4); color: #ff9a9a; background: rgba(255,99,99,.06); }
 .a-btn.small { padding: 5px 11px; font-size: 11px; }
 .a-btn:disabled { opacity: .6; cursor: default; transform: none; }
 .a-btnrow { display: flex; gap: 8px; margin-top: 4px; }
 
+.a-head { padding: 0 0 12px; }
 .a-row {
   display: flex; gap: 10px; align-items: center;
   padding: 9px 2px; border-bottom: 1px solid var(--line-soft);
 }
-.a-row > span { flex: 1; color: var(--ink-dim); font-size: 14px; }
+/* min-width:0 + anywhere: una dirección larga baja de línea en vez de ensanchar la página. */
+.a-row > span, .a-row > h3 { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.a-row > span { color: var(--ink-dim); font-size: 14px; }
+.a-row > span strong { color: var(--ink); }
+.a-tag {
+  display: inline-block; margin-left: 8px; padding: 1px 6px; border-radius: 5px;
+  border: 1px solid var(--line); font-family: var(--mono); font-size: 10px; color: var(--cyan); white-space: nowrap;
+}
+.a-empty { color: var(--ink-faint); font-size: 14px; margin: 10px 0 0; }
 
 .a-form {
-  display: grid; gap: 8px; margin: 12px 0; padding: 16px;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 12px 0; padding: 16px;
   border: 1px dashed var(--line); border-radius: 10px; background: rgba(8,8,14,.4);
 }
 
-.a-msg { font-family: var(--mono); font-size: 12px; color: var(--cyan); margin: 4px 0; }
+.a-msg { font-family: var(--mono); font-size: 12px; color: var(--cyan); margin: 4px 0; overflow-wrap: anywhere; }
 .a-msg.a-err { color: #ff9a9a; }
 
-.a-login { max-width: 380px; margin: 90px auto; }
+.a-login { max-width: 380px; margin: 90px auto; padding-bottom: 28px; }
 
 /* ===== modal de edición ===== */
 .a-modal-bg {
@@ -84,17 +106,33 @@ label.a-field {
   background: rgba(6,6,12,.72);
   backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   display: flex; align-items: flex-start; justify-content: center;
-  padding: 42px 16px; overflow: auto;
+  padding: 32px 16px; overflow: auto; overscroll-behavior: contain;
 }
 .a-modal {
-  width: 100%; max-width: 620px;
+  width: 100%; max-width: 880px; min-width: 0;
   background: #1c1c28; border: 1px solid var(--line);
   border-radius: 14px; box-shadow: 0 24px 70px rgba(0,0,0,.55), var(--glow);
 }
 .a-modal-top {
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 15px 20px; border-bottom: 1px solid var(--line-soft);
 }
-.a-modal-top h3 { margin: 0; font-family: var(--disp); font-size: 1.15rem; }
-.a-modal-body { padding: 18px 20px 22px; }
+.a-modal-top h3 { margin: 0; font-family: var(--disp); font-size: 1.15rem; color: var(--ink); }
+.a-modal-body { padding: 18px 20px 6px; }
 .a-modal .a-form { border: none; padding: 0; margin: 0; background: none; }
+/* «Guardar» queda a la vista aunque el formulario sea largo. */
+.a-modal .a-btnrow { position: sticky; bottom: 0; background: #1c1c28; padding: 12px 0; border-top: 1px solid var(--line-soft); }
+
+@media (max-width: 640px) {
+  .admin-wrap { padding: 18px 12px 60px; }
+  .a-login { margin: 40px auto; }
+  .a-panel { padding: 16px 14px; }
+  .a-par { grid-template-columns: minmax(0, 1fr); }
+  .a-modal-bg { padding: 8px; }
+  .a-modal-top, .a-modal-body { padding-left: 14px; padding-right: 14px; }
+}
+
+/* Con el dedo, los botones necesitan más alto para no fallar el toque. */
+@media (pointer: coarse) {
+  .a-btn, .a-btn.small { min-height: 44px; min-width: 44px; }
+}

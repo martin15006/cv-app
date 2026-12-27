@@ -23,10 +23,12 @@ export default function Login() {
         <form onSubmit={submit} style={{ display: 'grid', gap: 10 }}>
           <input
             className="a-input" type="email" placeholder="Correo" value={email} required
+            name="email" autoComplete="username" autoCapitalize="none" aria-label="Correo"
             onChange={(e) => setEmail(e.target.value)}
           />
           <input
             className="a-input" type="password" placeholder="Contraseña" value={password} required
+            name="password" autoComplete="current-password" aria-label="Contraseña"
             onChange={(e) => setPassword(e.target.value)}
           />
           <button className="a-btn primary" disabled={cargando}>

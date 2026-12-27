@@ -4,15 +4,18 @@ import { CAMPOS_PERFIL } from '../../lib/secciones.js'
 import Formulario from './Formulario.jsx'
 import Modal from './Modal.jsx'
 
+const vacio = (v) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)
+
 function valorMostrar(v) {
-  if (v === null || v === undefined || v === '') return '—'
-  const s = String(v)
+  if (vacio(v)) return '—'
+  const s = Array.isArray(v) ? v.join(' · ') : String(v)
   return s.length > 95 ? s.slice(0, 95) + '…' : s
 }
 
 export default function PerfilEditor() {
   const [perfil, setPerfil] = useState(null)
   const [msg, setMsg] = useState(null)
+  const [errorAlGuardar, setErrorAlGuardar] = useState(null)
   const [abierto, setAbierto] = useState(false)
 
   useEffect(() => {
@@ -21,37 +24,46 @@ export default function PerfilEditor() {
 
   async function guardar(fila) {
     try {
+      setErrorAlGuardar(null)
       await guardarPerfil(fila)
       setPerfil((p) => ({ ...p, ...fila }))
       setMsg('Perfil guardado ✅')
       setAbierto(false)
     } catch (e) {
-      setMsg(e.message)
+      setErrorAlGuardar(`No se guardó: ${e.message}`)
     }
   }
 
   return (
-    <section className="a-panel">
-      <div className="a-row" style={{ padding: '0 0 12px', borderBottom: '1px solid var(--line-soft)' }}>
-        <h3 style={{ margin: 0, flex: 1 }}>Perfil</h3>
-        <button className="a-btn small primary" onClick={() => setAbierto(true)} disabled={!perfil}>
+    <section className="a-panel" data-seccion="perfil">
+      <div className="a-row a-head">
+        <h3 style={{ margin: 0 }}>Perfil</h3>
+        <button
+          className="a-btn small primary" data-accion="editar" disabled={!perfil}
+          onClick={() => { setErrorAlGuardar(null); setAbierto(true) }}
+        >
           Editar
         </button>
       </div>
       {msg && <p className="a-msg">{msg}</p>}
 
+      {/* La versión en inglés no ocupa otra fila: se marca con «EN» junto a su campo. */}
       {perfil &&
-        CAMPOS_PERFIL.map((c) => (
+        CAMPOS_PERFIL.filter((c) => !c.n.endsWith('_en')).map((c) => (
           <div className="a-row" key={c.n}>
             <span>
-              <strong style={{ color: 'var(--ink)' }}>{c.label}:</strong> {valorMostrar(perfil[c.n])}
+              <strong>{c.label}:</strong> {valorMostrar(perfil[c.n])}
+              {!vacio(perfil[`${c.n}_en`]) && <span className="a-tag">EN ✓</span>}
             </span>
           </div>
         ))}
 
       {abierto && perfil && (
         <Modal titulo="Editar perfil" onCerrar={() => setAbierto(false)}>
-          <Formulario campos={CAMPOS_PERFIL} inicial={perfil} onGuardar={guardar} onCancelar={() => setAbierto(false)} />
+          <Formulario
+            campos={CAMPOS_PERFIL} inicial={perfil} error={errorAlGuardar}
+            onGuardar={guardar} onCancelar={() => setAbierto(false)}
+          />
         </Modal>
       )}
     </section>

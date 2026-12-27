@@ -84,6 +84,14 @@ describe('PDF', () => {
     expect(conTitulo).not.toContain('segunda')
   })
 
+  it('CB-02 · sin las partes nuevas el PDF se arma igual, sin sus secciones', () => {
+    const { experiencia: _sinTabla, ...viejo } = cv
+    const { textos } = recorrer(CvPdf({ cv: { ...viejo, perfil: { nombre: 'Ana Ruiz', perfil_texto: 'Texto.' } } }))
+    expect(textos).toContain('Perfil profesional')
+    expect(textos).not.toContain('Dónde he trabajado')
+    expect(textos).not.toContain('Logros')
+  })
+
   it('HU-06.2 · en inglés cambian los títulos y «Actualidad» es «Present»', () => {
     const { textos } = recorrer(CvPdf({ cv, idioma: 'en' }))
     expect(textos).toContain('Work experience')

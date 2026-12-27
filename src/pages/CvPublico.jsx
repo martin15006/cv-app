@@ -311,6 +311,7 @@ export default function CvPublico() {
             )}
 
             {/* HABILIDADES */}
+            {vista.habilidades.length > 0 && (
             <section className="reveal">
               <div className="sec-head"><span className="label">{t('etiquetas.stack')}</span><h2>{t('titulos.stack')}</h2>{idx()}</div>
               <div className="skills-grid">
@@ -322,8 +323,10 @@ export default function CvPublico() {
                 ))}
               </div>
             </section>
+            )}
 
             {/* PROYECTOS */}
+            {vista.proyectos.length > 0 && (
             <section className="reveal">
               <div className="sec-head"><span className="label">{t('etiquetas.proyectos')}</span><h2>{t('titulos.proyectos')}</h2>{idx()}</div>
               <div className="quests">
@@ -346,8 +349,10 @@ export default function CvPublico() {
                 ))}
               </div>
             </section>
+            )}
 
             {/* EDUCACIÓN + IDIOMAS */}
+            {vista.educacion.length + vista.idiomas.length > 0 && (
             <section className="reveal">
               <div className="sec-head"><span className="label">{t('etiquetas.registro')}</span><h2>{t('titulos.educacionIdiomas')}</h2>{idx()}</div>
               <div className="two-col">
@@ -373,8 +378,10 @@ export default function CvPublico() {
                 </div>
               </div>
             </section>
+            )}
 
             {/* CURSOS */}
+            {vista.cursos.length > 0 && (
             <section className="reveal">
               <div className="sec-head"><span className="label">{t('etiquetas.cursos')}</span><h2>{t('titulos.cursos')}</h2>{idx()}</div>
               <div className="panel cursos-body">
@@ -389,6 +396,7 @@ export default function CvPublico() {
                 </ul>
               </div>
             </section>
+            )}
 
             <footer>
               {p.nombre} <span className="sep">//</span> {p.titulo} <span className="sep">//</span> 2026

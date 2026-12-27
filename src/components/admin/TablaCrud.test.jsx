@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent, cleanup } from '@testing-library/react'
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import TablaCrud from './TablaCrud.jsx'
-import { listar, actualizar } from '../../lib/crud.js'
+import { listar, crear, actualizar, borrar } from '../../lib/crud.js'
+import { SECCIONES, CAMPOS_PERFIL } from '../../lib/secciones.js'
+import { CAMPOS_TRADUCIBLES } from '../../lib/idioma.js'
 
 vi.mock('../../lib/crud.js', () => ({ listar: vi.fn(), crear: vi.fn(), actualizar: vi.fn(), borrar: vi.fn() }))
 afterEach(cleanup)
@@ -25,6 +27,48 @@ describe('TablaCrud', () => {
     const aviso = await screen.findByRole('alert')
     expect(aviso.textContent).toBe('No se guardó: sin permiso')
     expect(document.querySelector('.a-modal').contains(aviso)).toBe(true)
+  })
+
+  it('HU-01.1 · añade, edita y borra un trabajo con sus datos', async () => {
+    const trabajos = SECCIONES.find((x) => x.tabla === 'experiencia')
+    listar.mockResolvedValue([{ id: 7, cargo: 'Cargo', empresa: 'Empresa', desde: '2026-10-01', hasta: null, logros: [] }])
+    crear.mockResolvedValue()
+    actualizar.mockResolvedValue()
+    borrar.mockResolvedValue()
+    window.confirm = () => true
+    render(<TablaCrud seccion={trabajos} />)
+    await screen.findByText(/Cargo — Empresa/)
+
+    fireEvent.click(screen.getByText('+ Añadir'))
+    const nombres = [...document.querySelectorAll('.a-modal [name]')].map((c) => c.name)
+    expect(nombres).toEqual(expect.arrayContaining(['cargo', 'empresa', 'ciudad', 'desde', 'hasta', 'logros']))
+    const escribir = (n, v) => fireEvent.change(document.querySelector(`.a-modal [name="${n}"]`), { target: { value: v } })
+    escribir('cargo', 'Nuevo')
+    escribir('empresa', 'Otra')
+    escribir('desde', '2025-03')
+    escribir('logros', 'uno\ndos')
+    fireEvent.click(screen.getByText('Guardar'))
+    await waitFor(() => expect(crear).toHaveBeenCalled())
+    expect(crear.mock.calls[0]).toEqual(['experiencia', expect.objectContaining({ cargo: 'Nuevo', empresa: 'Otra', desde: '2025-03-01', hasta: null, logros: ['uno', 'dos'] })])
+
+    await waitFor(() => expect(document.querySelector('.a-modal')).toBeNull())
+    fireEvent.click(screen.getByText('Editar'))
+    escribir('ciudad', 'Ibagué')
+    fireEvent.click(screen.getByText('Guardar'))
+    await waitFor(() => expect(actualizar).toHaveBeenCalledWith('experiencia', 7, expect.objectContaining({ ciudad: 'Ibagué' })))
+
+    await waitFor(() => expect(document.querySelector('.a-modal')).toBeNull())
+    fireEvent.click(screen.getByText('Borrar'))
+    await waitFor(() => expect(borrar).toHaveBeenCalledWith('experiencia', 7))
+  })
+
+  it('HU-06.4 · todo campo traducible del panel tiene su campo en inglés justo después', () => {
+    const revisar = (campos, traducibles) => {
+      const nombres = campos.map((c) => c.n)
+      for (const campo of traducibles) expect(nombres[nombres.indexOf(campo) + 1]).toBe(`${campo}_en`)
+    }
+    revisar(CAMPOS_PERFIL, CAMPOS_TRADUCIBLES.perfil)
+    for (const seccion of SECCIONES) revisar(seccion.campos, CAMPOS_TRADUCIBLES[seccion.tabla])
   })
 
   it('HU-06.4 · cada campo tiene al lado su versión en inglés', async () => {

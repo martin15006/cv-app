@@ -55,6 +55,23 @@ describe('web pública', () => {
     expect(screen.getByText('Abierto a oportunidades')).toBeTruthy()
   })
 
+  it('HU-02.3 · la web muestra todos los proyectos, no solo los 4 del PDF', async () => {
+    const proyectos = [1, 2, 3, 4, 5, 6].map((id) => ({ id, titulo: `Proyecto ${id}`, rango: 'A' }))
+    await abrir({ ...base, proyectos })
+    expect(screen.getAllByRole('heading', { level: 3, name: /^Proyecto / })).toHaveLength(6)
+  })
+
+  it('HU-03.1 · el logro sale en su propia sección, fuera del perfil', async () => {
+    await abrir()
+    const logro = screen.getByText('Primer lugar nacional')
+    expect(logro.closest('section').querySelector('h2').textContent).toBe('Logros')
+  })
+
+  it('RN-03 · una sección sin datos no muestra ni su título', async () => {
+    await abrir({ ...base, experiencia: [], perfil: { ...base.perfil, logros: [] } })
+    expect(titulos()).toEqual(['Perfil profesional'])
+  })
+
   it('HU-06.1 · empieza en español y con «EN» pasan a inglés títulos, botones y contenidos', async () => {
     await abrir()
     expect(document.documentElement.lang).toBe('es')

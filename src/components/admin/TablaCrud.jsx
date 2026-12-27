@@ -13,15 +13,16 @@ export default function TablaCrud({ seccion }) {
   const [error, setError] = useState(null)
   const [errorAlGuardar, setErrorAlGuardar] = useState(null)
 
+  const { tabla } = seccion
   const recargar = useCallback(async () => {
     try {
       setError(null)
-      const data = await listar(seccion.tabla)
-      setFilas(ORDEN[seccion.tabla]?.(data) ?? data)
+      const data = await listar(tabla)
+      setFilas(ORDEN[tabla]?.(data) ?? data)
     } catch (e) {
       setError(e.message)
     }
-  }, [seccion.tabla])
+  }, [tabla])
 
   useEffect(() => { recargar() }, [recargar])
 

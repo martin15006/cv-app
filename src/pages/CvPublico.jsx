@@ -383,7 +383,7 @@ export default function CvPublico() {
             {/* CURSOS */}
             {vista.cursos.length > 0 && (
             <section className="reveal">
-              <div className="sec-head"><span className="label">{t('etiquetas.cursos')}</span><h2>{t('titulos.cursos')}</h2>{idx()}</div>
+              <div className="sec-head"><span className="label">{t('etiquetas.cursos')}</span><h2>{t('titulos.cursos')} <span className="sec-count">{vista.cursos.length}</span></h2>{idx()}</div>
               <div className="panel cursos-body">
                 <span className="bracket tl"></span><span className="bracket br"></span>
                 <ul className="cursos-list">

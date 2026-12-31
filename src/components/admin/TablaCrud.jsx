@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { listar, crear, actualizar, borrar } from '../../lib/crud.js'
 import { ordenarPorRango, ordenarTrabajos, PROYECTOS_EN_PDF } from '../../lib/util.js'
+import { CAMPOS_TRADUCIBLES } from '../../lib/idioma.js'
+import { crearMemoria } from '../../lib/traductor.js'
 import Formulario from './Formulario.jsx'
 import Modal from './Modal.jsx'
 
@@ -59,12 +61,18 @@ export default function TablaCrud({ seccion }) {
       .slice(0, 2)
       .join(' — ')
 
+  // El inglés que ya está revisado en esta sección: el traductor lo reutiliza.
+  const memoria = useMemo(() => crearMemoria(filas, CAMPOS_TRADUCIBLES[tabla] ?? []), [filas, tabla])
+
   const filaEdit = editando && editando !== 'nuevo' ? filas.find((f) => f.id === editando) : null
 
   return (
     <section className="a-panel" data-seccion={seccion.tabla}>
       <div className="a-row a-head">
-        <h3 style={{ margin: 0 }}>{seccion.titulo}</h3>
+        <h3 style={{ margin: 0 }}>
+          {seccion.titulo}
+          {seccion.contar && filas.length > 0 && <span className="a-tag">{filas.length}</span>}
+        </h3>
         <button className="a-btn small primary" data-accion="anadir" onClick={() => abrir('nuevo')}>+ Añadir</button>
       </div>
       {error && <p className="a-msg a-err">{error}</p>}
@@ -89,6 +97,7 @@ export default function TablaCrud({ seccion }) {
           <Formulario
             campos={seccion.campos}
             inicial={filaEdit || {}}
+            memoria={memoria}
             error={errorAlGuardar}
             onGuardar={guardar}
             onCancelar={() => setEditando(null)}

@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { obtenerPerfil, guardarPerfil } from '../../lib/crud.js'
 import { CAMPOS_PERFIL } from '../../lib/secciones.js'
+import { CAMPOS_TRADUCIBLES } from '../../lib/idioma.js'
+import { crearMemoria } from '../../lib/traductor.js'
 import Formulario from './Formulario.jsx'
 import Modal from './Modal.jsx'
 
@@ -17,6 +19,8 @@ export default function PerfilEditor() {
   const [msg, setMsg] = useState(null)
   const [errorAlGuardar, setErrorAlGuardar] = useState(null)
   const [abierto, setAbierto] = useState(false)
+
+  const memoria = useMemo(() => crearMemoria([perfil], CAMPOS_TRADUCIBLES.perfil), [perfil])
 
   useEffect(() => {
     obtenerPerfil().then(setPerfil).catch((e) => setMsg(e.message))
@@ -61,7 +65,7 @@ export default function PerfilEditor() {
       {abierto && perfil && (
         <Modal titulo="Editar perfil" onCerrar={() => setAbierto(false)}>
           <Formulario
-            campos={CAMPOS_PERFIL} inicial={perfil} error={errorAlGuardar}
+            campos={CAMPOS_PERFIL} inicial={perfil} memoria={memoria} error={errorAlGuardar}
             onGuardar={guardar} onCancelar={() => setAbierto(false)}
           />
         </Modal>

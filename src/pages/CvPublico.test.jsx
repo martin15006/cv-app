@@ -72,6 +72,12 @@ describe('web pública', () => {
     expect(titulos()).toEqual(['Perfil profesional'])
   })
 
+  it('cursos · junto al título sale cuántos hay', async () => {
+    const cursos = [1, 2, 3].map((id) => ({ id, nombre: `Curso ${id}` }))
+    await abrir({ ...base, cursos })
+    expect(screen.getByRole('heading', { name: 'Cursos y certificaciones 3' })).toBeTruthy()
+  })
+
   it('HU-06.1 · empieza en español y con «EN» pasan a inglés títulos, botones y contenidos', async () => {
     await abrir()
     expect(document.documentElement.lang).toBe('es')

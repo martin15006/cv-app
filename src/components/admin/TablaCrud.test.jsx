@@ -71,6 +71,13 @@ describe('TablaCrud', () => {
     for (const seccion of SECCIONES) revisar(seccion.campos, CAMPOS_TRADUCIBLES[seccion.tabla])
   })
 
+  it('cursos · el panel muestra cuántos cursos hay', async () => {
+    listar.mockResolvedValue([1, 2, 3].map((id) => ({ id, nombre: `Curso ${id}` })))
+    render(<TablaCrud seccion={SECCIONES.find((x) => x.tabla === 'cursos')} />)
+    await screen.findByText('Curso 1')
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('Cursos3')
+  })
+
   it('HU-06.4 · cada campo tiene al lado su versión en inglés', async () => {
     listar.mockResolvedValue([{ id: 1, titulo: 'Uno' }])
     render(<TablaCrud seccion={seccion} />)

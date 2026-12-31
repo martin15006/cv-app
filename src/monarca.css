@@ -183,6 +183,10 @@ section{margin-bottom:34px}
 }
 .sec-head .idx{font-family:var(--mono);font-size:11px;color:var(--violet-2);letter-spacing:0.15em;margin-left:auto}
 
+/* cuántos hay, junto al título */
+.sec-count{display:inline-block;vertical-align:middle;margin-left:4px;padding:2px 9px;border-radius:20px;
+  border:1px solid var(--line);font-family:var(--mono);font-size:13px;font-weight:700;color:var(--cyan)}
+
 .profile-body{padding:26px 30px}
 .profile-body p{margin:0;font-size:16.5px;line-height:1.8;color:var(--ink-dim)}
 .profile-body p strong{color:var(--ink);font-weight:600}

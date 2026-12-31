@@ -1,6 +1,7 @@
 // Configuración de las secciones editables.
 // tipo: 'texto' (input) · 'area' (textarea de 1 párrafo) · 'lista' (textarea, uno por línea -> array)
 //       'numero' · 'mes' (mes y año, se guarda como fecha del día 1)
+// `tecnologias`: lista de herramientas; el traductor no toca los nombres («Vite», «Expo»).
 // Los campos terminados en `_en` son la versión en inglés; si quedan vacíos se muestra el español.
 
 export const SECCIONES = [
@@ -22,7 +23,7 @@ export const SECCIONES = [
     campos: [
       { n: 'categoria', label: 'Categoría', tipo: 'texto' },
       { n: 'categoria_en', label: 'Categoría (inglés)', tipo: 'texto' },
-      { n: 'items', label: 'Ítems (uno por línea)', tipo: 'lista' },
+      { n: 'items', label: 'Ítems (uno por línea)', tipo: 'lista', tecnologias: true },
       { n: 'items_en', label: 'Ítems (inglés)', tipo: 'lista' },
       { n: 'orden', label: 'Orden', tipo: 'numero' },
     ],
@@ -34,7 +35,7 @@ export const SECCIONES = [
       { n: 'titulo_en', label: 'Título (inglés)', tipo: 'texto' },
       { n: 'subtitulo', label: 'Subtítulo', tipo: 'texto' },
       { n: 'subtitulo_en', label: 'Subtítulo (inglés)', tipo: 'texto' },
-      { n: 'stack', label: 'Tecnologías (una por línea)', tipo: 'lista' },
+      { n: 'stack', label: 'Tecnologías (una por línea)', tipo: 'lista', tecnologias: true },
       { n: 'stack_en', label: 'Tecnologías (inglés, solo si cambian)', tipo: 'lista' },
       { n: 'bullets', label: 'Logros (uno por línea)', tipo: 'lista' },
       { n: 'bullets_en', label: 'Logros (inglés)', tipo: 'lista' },
@@ -55,7 +56,7 @@ export const SECCIONES = [
     ],
   },
   {
-    tabla: 'cursos', titulo: 'Cursos', singular: 'curso',
+    tabla: 'cursos', titulo: 'Cursos', singular: 'curso', contar: true,
     campos: [
       { n: 'nombre', label: 'Nombre', tipo: 'texto' },
       { n: 'nombre_en', label: 'Nombre (inglés)', tipo: 'texto' },
